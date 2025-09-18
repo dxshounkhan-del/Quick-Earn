@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quick Earn</title>
+  <style>
+    /* Basic dark theme like your screenshot */
+    :root{
+      --bg:#0b0b0b;
+      --card:#0f1416;
+      --panel:#0e0f10;
+      --muted:#9aa4ab;
+      --accent:#22c55e;
+      --accent-2:#06b6d4;
+      --green:#28c76f;
+      --box:#151617;
+    }
+    html,body{height:100%;margin:0;padding:0;background:var(--bg);font-family: 'Inter', Arial, sans-serif;color:#fff;}
+    .wrap{max-width:420px;margin:18px auto;padding:12px;}
+    .logo-row{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:8px;}
+    .logo-row img{width:44px;height:44px;border-radius:8px;background:#fff;padding:4px;}
+    h1{font-size:20px;margin:0;color:var(--accent);}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.02);}
+    .small{color:var(--muted);font-size:13px;}
+    .balance-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+    .balance{font-weight:700;color:#ffd166;font-size:18px;}
+    .refer-input{width:100%;padding:8px;border-radius:8px;border:none;background:#0b0b0b;color:#fff;margin-top:8px;}
+    .btn{width:100%;display:inline-block;padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#06b6d4);color:#071018;font-weight:700;cursor:pointer;font-size:14px;margin-top:8px;}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;}
+    input, select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:#0b0b0b;color:#fff;margin-top:8px;font-size:14px;}
+    /* week pills */
+    .week{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
+    .pill{background:#0d1112;padding:8px 12px;border-radius:10px;color:var(--muted);font-weight:700;}
+    .pill.active{background:linear-gradient(90deg,#2dd4bf,#4ade80);color:#042014;}
+    /* tasks grid */
+    .tasks-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px;}
+    .task{
+      background:#0c0d0e;border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.02);
+      transition:transform .16s ease,box-shadow .16s ease,background .16s;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;
+    }
+    .task:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(2,6,23,0.6);}
+    .task-icon{width:38px;height:38px;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+    .task h4{margin:0;font-size:16px;font-weight:700;color:#fff;}
+    .amount{color:var(--green);font-weight:800;margin-top:8px;}
+    /* responsive */
+    @media (max-width:420px){ .tasks-grid{grid-template-columns:repeat(1,1fr);} .wrap{padding:10px;} }
+    /* login layout */
+    .auth-row{display:flex;gap:8px;margin-top:8px;}
+    .auth-row input{flex:1;}
+    .center{display:flex;justify-content:center;align-items:center;}
+    .muted{color:var(--muted);font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- header -->
+    <div class="logo-row">
+      <!-- replace this src with your provided green logo if you want local file -->
+      <img src="https://i.ibb.co/PrS7ZXN/logo.png" alt="logo">
+      <div>
+        <h1>Quick Earn</h1>
+        <div class="small">Earn by completing tasks • Refer ৳10 each</div>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div id="authCard" class="card">
+      <h3 style="margin:0 0 6px 0;">Login / Register</h3>
+      <div class="small">Register creates account — you must Login to access dashboard</div>
+
+      <div style="margin-top:12px;">
+        <input id="authUser" placeholder="Username (unique)" />
+        <input id="authPass" placeholder="Password" type="password"/>
+        <div class="auth-row">
+          <button class="btn" onclick="doLogin()">Login</button>
+          <button class="btn" onclick="doRegister()">Register</button>
+        </div>
+        <div class="muted" style="margin-top:10px;">If someone referred you — open the link they sent (it contains ?ref=USERNAME)</div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app" style="display:none;">
+
+      <!-- balance + refer -->
+      <div class="card">
+        <div class="balance-row">
+          <div>
+            <div class="small">Balance</div>
+            <div class="balance">৳ <span id="ui-balance">0.00</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="small">Your refer link</div>
+            <input class="refer-input" id="ui-refer" readonly />
+            <button class="btn-ghost" onclick="copyRefer()">Copy Refer Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- weekly bonus -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h3 style="margin:0;color:#fff;">সাপ্তাহিক বোনাস</h3>
+            <div class="small">প্রতি দিন একবার ক্লেইম করুন — সপ্তাহ শেষে রিসেট হবে</div>
+          </div>
+          <div>
+            <button class="btn" onclick="claimBonus()">Claim ৳1</button>
+          </div>
+        </div>
+        <div class="week" id="ui-week"></div>
+      </div>
+
+      <!-- Tasks Grid -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h3 style="margin:0;">🎯 Complete Tasks</h3>
+          <div class="small">টাস্ক ক্লিক করে সম্পন্ন করুন (ডেমো লিংক)</div>
+        </div>
+
+        <div class="tasks-grid" id="tasksGrid">
+          <!-- tasks injected by JS -->
+        </div>
+      </div>
+
+      <!-- Withdraw -->
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;">💵 Withdraw</h3>
+        <div class="small">Min withdraw: ৳200 — Submit request and balance will set to 0</div>
+        <div style="margin-top:10px;">
+          <button class="btn" onclick="showWithdraw()">Withdraw টাকা</button>
+          <div id="withdrawBox" style="display:none;margin-top:10px;">
+            <input id="wd-name" placeholder="আপনার নাম" />
+            <select id="wd-method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+            <input id="wd-number" placeholder="বিকাশ/নগদ নম্বর" />
+            <button class="btn" onclick="submitWithdraw()">Submit Withdraw Request</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Service -->
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">📞 Customer Service</h3>
+        <div class="small">সমস্যা/প্রশ্ন হলে আমাদের Facebook পেজে মেসেজ করুন</div>
+        <div style="margin-top:10px;">
+          <button class="btn" onclick="window.open('https://facebook.com/yourpage','_blank')">Visit Facebook Page</button>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="small center">Quick Earn • Demo (data stored in browser localStorage)</div>
+      <div style="height:18px"></div>
+    </div>
+
+  </div>
+
+<script>
+/* ========= Data model in localStorage ===========
+ users = {
+   username1: { password:'..', balance: number, claimedDays: [ints], taskHistory:{ key: 'dateString' }, createdAt:.. }
+ }
+ currentUser stored as 'qe_current'
+=============================================== */
+
+const STORAGE_KEY = 'qe_users_v1';
+const SESSION_KEY = 'qe_current';
+
+let users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let currentUser = localStorage.getItem(SESSION_KEY) || null;
+
+/* TASK CONFIG - 8 tasks (1..8) with your links and amounts */
+const TASKS = [
+  { id:'fb_follow',  title:'Page Follow',  amount:2,   url:'https://www.facebook.com/share/1BDGCmBERo/', icon:'https://cdn-icons-png.flaticon.com/512/733/733547.png' },
+  { id:'fb_like',    title:'Post Like',    amount:1.5, url:'https://www.facebook.com/share/p/1GMkpkDsGu/', icon:'https://cdn-icons-png.flaticon.com/512/889/889140.png' },
+  { id:'fb_share',   title:'Post Share',   amount:2.5, url:'https://www.facebook.com/share/p/1GMkpkDsGu/', icon:'https://cdn-icons-png.flaticon.com/512/724/724954.png' },
+  { id:'fb_group',   title:'Group Join',   amount:3,   url:'https://www.facebook.com/groups/1997390884342273/?ref=share&mibextid=NSMWBT', icon:'https://cdn-icons-png.flaticon.com/512/1077/1077063.png' },
+  { id:'yt_sub',     title:'Subscribe',    amount:3,   url:'https://youtube.com/@quick_earn65?si=w2x8DRpKcF9zcM_c', icon:'https://cdn-icons-png.flaticon.com/512/1384/1384060.png' },
+  { id:'yt_like',    title:'Video Like',   amount:1.5, url:'https://youtu.be/XGdmone4t7Y?si=ZSqiz5vOTe2zR5XX', icon:'https://cdn-icons-png.flaticon.com/512/889/889140.png' },
+  { id:'tg_join',    title:'Join Telegram',amount:2,   url:'https://t.me/Quick_Earn65', icon:'https://cdn-icons-png.flaticon.com/512/2111/2111646.png' },
+  { id:'refer',      title:'Refer & Earn', amount:10,  url:'', icon:'https://cdn-icons-png.flaticon.com/512/929/929564.png' } // refer handled separately
+];
+
+/* ---------- Helpers ---------- */
+function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+function setSession(u){ currentUser = u; if(u) localStorage.setItem(SESSION_KEY,u); else localStorage.removeItem(SESSION_KEY); }
+
+/* ---------- AUTH ---------- */
+/* Register: create user, do NOT auto-login. If URL has ?ref=USERNAME and that ref exists, add +10 to that refer's balance */
+function doRegister(){
+  const u = document.getElementById('authUser').value.trim();
+  const p = document.getElementById('authPass').value.trim();
+  if(!u || !p){ alert('Username ও Password দিন'); return; }
+  if(users[u]){ alert('এই Username আগে থেকেই নেওয়া আছে'); return; }
+  users[u] = { password: p, balance: 0, claimedDays: [], taskHistory: {}, createdAt: new Date().toISOString() };
+  // check refer param
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref');
+  if(ref && users[ref]){
+    users[ref].balance = (users[ref].balance||0) + 10;
+    alert('🎉 Refer detected — '+ref+' পেয়েছে ৳10');
+  }
+  persist();
+  alert('✅ একাউন্ট তৈরি হয়েছে! এখন Login করুন।');
+  document.getElementById('authUser').value=''; document.getElementById('authPass').value='';
+}
+
+/* Login: verify and then show dashboard */
+function doLogin(){
+  const u = document.getElementById('authUser').value.trim();
+  const p = document.getElementById('authPass').value.trim();
+  if(!u || !p){ alert('Username ও Password দিন'); return; }
+  if(!users[u] || users[u].password !== p){ alert('❌ ভুল Username বা Password'); return; }
+  setSession(u);
+  // ensure user objects have required fields
+  users[u].claimedDays = users[u].claimedDays || [];
+  users[u].taskHistory = users[u].taskHistory || {};
+  persist();
+  showApp();
+}
+
+/* Logout */
+function doLogout(){
+  setSession(null);
+  // simple reload to reset UI
+  location.reload();
+}
+
+/* ---------- UI show/hide ---------- */
+function showApp(){
+  document.getElementById('authCard').style.display='none';
+  document.getElementById('app').style.display='block';
+  renderUIForUser();
+}
+
+/* initially if session exists, show app */
+if(currentUser && users[currentUser]){
+  showApp();
+} else {
+  // show auth card and keep inputs empty
+  document.getElementById('authCard').style.display='block';
+}
+
+/* ---------- Render UI ---------- */
+function renderUIForUser(){
+  if(!currentUser) return;
+  // balance
+  document.getElementById('ui-balance').innerText = (users[currentUser].balance||0).toFixed(2);
+  // refer link
+  const referLink = window.location.origin + window.location.pathname + '?ref=' + encodeURIComponent(currentUser);
+  document.getElementById('ui-refer').value = referLink;
+  // week pills
+  renderWeek();
+  // tasks grid
+  renderTasksGrid();
+}
+
+/* ---------- Weekly bonus ---------- */
+function renderWeek(){
+  const weekDiv = document.getElementById('ui-week');
+  weekDiv.innerHTML = '';
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const claimed = users[currentUser].claimedDays || [];
+  days.forEach((d,i)=>{
+    const el = document.createElement('div');
+    el.className = 'pill' + (claimed.includes(i) ? ' active' : '');
+    el.innerText = d + (claimed.includes(i) ? ' ✅' : '');
+    weekDiv.appendChild(el);
+  });
+}
+
+function claimBonus(){
+  if(!currentUser){ alert('প্রথমে Login করুন'); return; }
+  const today = new Date().getDay();
+  const claimed = users[currentUser].claimedDays || [];
+  if(claimed.includes(today)){ alert('❌ আজকের বোনাস ইতোমধ্যে নিয়েছেন'); return; }
+  users[currentUser].balance = (users[currentUser].balance||0) + 1;
+  users[currentUser].claimedDays.push(today);
+  persist();
+  alert('🎉 আপনি আজকের বোনাস পেয়েছেন (৳1)');
+  renderUIForUser();
+  // reset at 7 handled by user action if required: you can optionally auto-clear when length==7
+  if(users[currentUser].claimedDays.length === 7){
+    setTimeout(()=>{ users[currentUser].claimedDays = []; persist(); renderWeek(); alert('🔁 সপ্তাহ শেষ — রিসেট করা হলো'); }, 1000);
+  }
+}
+
+/* ---------- Tasks ---------- */
+function renderTasksGrid(){
+  const container = document.getElementById('tasksGrid');
+  container.innerHTML = '';
+  TASKS.forEach(t=>{
+    const div = document.createElement('div');
+    div.className = 'task';
+    div.innerHTML = `
+      <div class="task-icon"><img src="${t.icon}" alt="" style="width:34px;height:34px;filter:brightness(0) invert(1)"></div>
+      <h4>${t.title}</h4>
+      <div class="amount">৳${t.amount}</div>
+    `;
+    // click handler: refer handled separately
+    div.addEventListener('click', ()=>{
+      if(!currentUser){ alert('প্রথমে Login করুন'); return; }
+      if(t.id === 'refer'){
+        copyReferLink();
+        return;
+      }
+      handleTaskClick(t);
+    });
+    container.appendChild(div);
+  });
+}
+
+/* per-day task checking using stored date string */
+function handleTaskClick(task){
+  const today = new Date().toDateString();
+  users[currentUser].taskHistory = users[currentUser].taskHistory || {};
+  if(users[currentUser].taskHistory[task.id] === today){
+    alert('❌ এই টাস্ক আজকে আপনি ইতিমধ্যে সম্পন্ন করেছেন।');
+    return;
+  }
+  // open url (except refer)
+  if(task.url){
+    window.open(task.url, '_blank');
+  }
+  // add amount
+  users[currentUser].balance = (users[currentUser].balance || 0) + task.amount;
+  users[currentUser].taskHistory[task.id] = today;
+  persist();
+  renderUIForUser();
+  alert('✅ টাস্ক সম্পন্ন! +৳' + task.amount);
+}
+
+/* ---------- Refer copy (refer task) ---------- */
+function copyReferLink(){
+  if(!currentUser){ alert('প্রথমে Login করুন'); return; }
+  const link = window.location.origin + window.location.pathname + '?ref=' + encodeURIComponent(currentUser);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=> alert('✅ আপনার Refer Link কপি হয়েছে:\n' + link));
+  } else {
+    // fallback
+    const tmp = document.createElement('textarea'); tmp.value = link; document.body.appendChild(tmp); tmp.select();
+    try{ document.execCommand('copy'); alert('✅ কপি হয়েছে'); }catch(e){ alert(link); } tmp.remove();
+  }
+}
+
+/* ---------- Withdraw ---------- */
+function showWithdraw(){
+  if(!currentUser){ alert('প্রথমে Login করুন'); return; }
+  const bal = users[currentUser].balance || 0;
+  if(bal < 200){ alert('⚠️ উইথড্র করার জন্য কমপক্ষে ৳200 থাকা প্রয়োজন'); return; }
+  document.getElementById('withdrawBox').style.display = 'block';
+}
+
+function submitWithdraw(){
+  const name = document.getElementById('wd-name').value.trim();
+  const number = document.getElementById('wd-number').value.trim();
+  const method = document.getElementById('wd-method').value;
+  if(!name || !number){ alert('নাম ও নম্বর দিন'); return; }
+  const amount = users[currentUser].balance || 0;
+  if(amount < 200){ alert('Balance ৳200 এর কম — উইথড্র পারবেন না'); return; }
+  // create a simple withdraw request record in user (or separate array) — here we just alert and zero balance
+  alert('✅ Withdraw Request Received!\nনাম: '+name+'\nমেথড: '+method+'\nনাম্বার: '+number+'\nটাকা: ৳'+amount+'\nঅ্যাডমিন যাচাই করবে।');
+  users[currentUser].balance = 0;
+  persist();
+  renderUIForUser();
+  document.getElementById('withdrawBox').style.display = 'none';
+  // clear inputs
+  document.getElementById('wd-name').value=''; document.getElementById('wd-number').value='';
+}
+
+/* ---------- copy refer button ---------- */
+function copyRefer(){ copyReferLink(); }
+
+/* ---------- utility: auto-login if last session exists ---------- */
+if(currentUser && users[currentUser]){
+  // make sure arrays exist
+  users[currentUser].claimedDays = users[currentUser].claimedDays || [];
+  users[currentUser].taskHistory = users[currentUser].taskHistory || {};
+  renderUIForUser();
+}
+
+/* ---------- wire up login/register buttons to global functions for clarity ---------- */
+window.doRegister = doRegister;
+window.doLogin = doLogin;
+window.doLogout = doLogout;
+window.claimBonus = claimBonus;
+window.openTask = (url, amt, id) => { /* not used; tasks grid uses handler */ };
+window.showWithdraw = showWithdraw;
+window.submitWithdraw = submitWithdraw;
+window.copyRefer = copyRefer;
+window.doLogout = doLogout;
+
+/* If user logged in (session), show app */
+if(currentUser && users[currentUser]){ document.getElementById('authCard').style.display='none'; document.getElementById('app').style.display='block'; renderUIForUser(); }
+else { document.getElementById('authCard').style.display='block'; document.getElementById('app').style.display='none'; }
+
+// Render tasks grid now (will reference currentUser when clicked)
+renderTasksGrid();
+
+</script>
+</body>
+</html>
